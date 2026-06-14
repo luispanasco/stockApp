@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+pymssql
+python-dotenv
+bcrypt
+PyJWT
+requests
+xmltodict
+boto3
