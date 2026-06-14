@@ -1,0 +1,59 @@
+# Render Blueprint — deploys the FastAPI backend from source (no Docker).
+# In Render: New + -> Blueprint -> pick this repo. Render reads this file,
+# builds from the `backend/` folder, and gives an HTTPS URL.
+# Values marked "sync: false" are NOT stored here — Render prompts you to type
+# them in the dashboard, so no secrets land in git.
+services:
+  - type: web
+    name: stockapp-api
+    runtime: python
+    rootDir: backend
+    plan: free                 # free = sleeps after ~15 min idle; upgrade to "starter" ($7/mo) for always-on
+    region: virginia           # closest to the products DB in AWS us-east-1
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      # --- Pin Python (pymssql has wheels for 3.11) ---
+      - key: PYTHON_VERSION
+        value: 3.11.9
+
+      # --- Non-secret config (safe to commit) ---
+      - key: PRODUCTS_DB_PORT
+        value: 1433
+      - key: LOGIN_DB_PORT
+        value: 1433
+      - key: S3_LINK
+        value: https://nami-uy.s3.sa-east-1.amazonaws.com/products
+      - key: S3_IMAGE_EXT
+        value: .jpg
+      - key: STOCK_SERVICE_URL
+        value: https://api-stk.nami.com.uy/ServicioStk.asmx
+      - key: STOCK_DEFAULT_SERVER
+        value: lindo4
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_EXPIRE_MINUTES
+        value: 720
+      - key: COST_PRICE_ROLES
+        value: admin
+
+      # --- Secrets: typed in the Render dashboard, never committed ---
+      - key: PRODUCTS_DB_HOST
+        sync: false
+      - key: PRODUCTS_DB_NAME
+        sync: false
+      - key: PRODUCTS_DB_USER
+        sync: false
+      - key: PRODUCTS_DB_PASSWORD
+        sync: false
+      - key: LOGIN_DB_HOST
+        sync: false
+      - key: LOGIN_DB_NAME
+        sync: false
+      - key: LOGIN_DB_USER
+        sync: false
+      - key: LOGIN_DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
