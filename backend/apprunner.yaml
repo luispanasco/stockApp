@@ -1,0 +1,18 @@
+# AWS App Runner build/run config for the FastAPI backend.
+# In the App Runner console, set "Source directory" to: backend
+# (so this file and requirements.txt are found, and app/ is importable).
+version: 1.0
+runtime: python3
+build:
+  commands:
+    build:
+      - pip install -r requirements.txt
+run:
+  runtime-version: 3.11.9
+  command: python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+  network:
+    port: 8000
+  # Environment variables are set in the App Runner console (NOT here, so no
+  # secrets land in git). See DEPLOY.md for the full list. For production,
+  # prefer App Runner's "secrets" (sourced from AWS Secrets Manager) for the
+  # DB passwords and JWT_SECRET.
