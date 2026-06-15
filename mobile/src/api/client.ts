@@ -5,7 +5,9 @@ import { API_BASE_URL } from '@/config';
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 20000,
+  // Generous timeout so the first request can survive a free-tier server
+  // cold start (Render can take ~30-50s to wake from idle).
+  timeout: 60000,
 });
 
 // --- JWT injection -------------------------------------------------------- //

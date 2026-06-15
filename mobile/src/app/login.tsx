@@ -37,12 +37,15 @@ export default function LoginScreen() {
     try {
       await signIn(username.trim(), password);
     } catch (e: any) {
-      const detail = e?.response?.data?.detail;
-      setError(
-        typeof detail === 'string'
-          ? detail
-          : 'No se pudo iniciar sesión. Revisá la conexión y tus datos.',
-      );
+      if (e?.response) {
+        // The server answered with an error (e.g. 401 wrong credentials).
+        const detail = e.response.data?.detail;
+        setError(typeof detail === 'string' ? detail : 'No se pudo iniciar sesión.');
+      } else if (e?.code === 'ECONNABORTED') {
+        setError('El servidor está tardando en responder. Esperá unos segundos y reintentá.');
+      } else {
+        setError('No se pudo conectar con el servidor. Revisá tu conexión a internet.');
+      }
     } finally {
       setSubmitting(false);
     }
